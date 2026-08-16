@@ -80,11 +80,12 @@ static int handler_pre_execve(struct kprobe *p, struct pt_regs *regs) {
 						break;
 					}
 					bool match_rule = false;
-					if (strcmp(buf, rm_protect_dir) == 0) {
+					if (strcmp(rm_protect_dir, "/") == 0) {
+						match_rule = strcmp(buf, "/") == 0 || strcmp(buf, "/*") == 0;
+					} else if (startswith(buf, rm_protect_dir) ||
+						(strlen(buf) == strlen(rm_protect_dir) - 1 &&
+						 strncmp(buf, rm_protect_dir, strlen(rm_protect_dir) - 1) == 0)) {
 						match_rule = true;
-					}
-					if (strlen(buf) == strlen(rm_protect_dir) - 1) {
-						match_rule = strncmp(buf, rm_protect_dir, strlen(rm_protect_dir) - 1) == 0;
 					}
 					if (match_rule) {
 						pr_warn("deny: [%s] rm %s", current->comm, buf);
